@@ -43,7 +43,27 @@ Saldo disponible 9,999.99
 """
 
 
+BANAMEX_RECEIPT = """\
+Banamex BancaNet Empresarial
+Transferencia a otras cuentas
+Cuentas Cuenta retiro
+EMPRESA EJEMPLO - 187/1234567
+Cuenta de depósito o beneficiario
+Nombre: PROVEEDOR EJEMPLO SA DE CV (Dato
+KUSPIT - MXN ***************756 no verificado por esta institución)
+Datos de la Importe MXN $143,260.00
+Clave de rastreo 085901234567890123
+Fecha valor 27/11/2026
+"""
+
+
 class TestFullReceipts:
+    def test_banamex_bancanet_names_receiver_beside_masked_account(self):
+        p = parse_payment(BANAMEX_RECEIPT)
+        assert p.receiver_bank == "KUSPIT"
+        assert p.beneficiary_account is None  # masked: the user has to type it
+        assert p.error_reason == "Missing beneficiary account"
+
     def test_santander(self):
         p = parse_payment(SANTANDER_RECEIPT, "santander.pdf")
         assert p.sender_bank is None  # no sender label; identified later (test_identify.py)

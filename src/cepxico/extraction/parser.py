@@ -36,6 +36,10 @@ RECEIVER_PATTERNS = (
     r"Banco\s*receptor[:\s\"]*([^\n\"]+)",  # stops at a closing quote; skips an opening one
     r"Banco\s*beneficiario[:\s]*([^\n]+)",
     r"Instituci[oó]n\s*receptora[:\s]*([^\n]+)",
+    # Banamex BancaNet: no label, the beneficiary account is written as
+    # "KUSPIT - MXN ***************756" (bank, currency, masked account). Confirmed on
+    # real receipts, 2026-11.
+    r"(?m)^[ \t]*([^\n]+?)\s+-\s+(?:MXN|USD)\s+\*{3,}\d+",
     # Inherited from v1, source receipt unknown. "Participante" can name either bank, so
     # it's tried last. If it names the sender, pipeline.py rejects the same-bank pair.
     r"Banco\s*participante[:\s]*([^\n]+)",
