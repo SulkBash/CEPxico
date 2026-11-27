@@ -91,6 +91,18 @@ class TestFullReceipts:
         assert p.tracking_key == "BNET01002611050012345678"
         assert p.amount == "2000.00"
 
+    def test_bbva_app_asks_for_account_not_bank(self):
+        # BBVA app: "Cuenta destino" is the contact's nickname and the account's last
+        # digits; the receiving bank isn't named. The full CLABE supplies both.
+        text = (
+            "Transferencia exitosa\n26 noviembre 2026, 20:48\nImporte\n107,881.00 MXN\n"
+            "Cuenta destino\nPROVEEDOR•12345\n"
+            "Clave de rastreo\nBNET01002611270012345678\nBBVA\n"
+        )
+        p = parse_payment(text)
+        assert p.receiver_bank is None and p.beneficiary_account is None
+        assert p.error_reason == "Missing beneficiary account"
+
     def test_empty_text_reports_missing_tracking_key_first(self):
         p = parse_payment("nothing useful here")
         assert p.error_reason == "Missing clave de rastreo"

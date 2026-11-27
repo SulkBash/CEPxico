@@ -38,7 +38,9 @@ def field_label(name: str) -> str:
 
 # Fields the receipt itself must provide, in reporting order. The sending bank isn't
 # here: it's identified later against Banxico's catalog (see identify.py).
-REQUIRED_FIELDS = ("payment_date", "tracking_key", "receiver_bank", "beneficiary_account", "amount")
+# Errors name the first missing one. The account comes before the receiving bank: when
+# both are missing, typing the full CLABE supplies the bank too.
+REQUIRED_FIELDS = ("payment_date", "tracking_key", "beneficiary_account", "receiver_bank", "amount")
 
 
 @dataclass
